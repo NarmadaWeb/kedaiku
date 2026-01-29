@@ -1,7 +1,7 @@
 import 'product.dart';
 
 class CartItem {
-  final int id; // Cart ID
+  final String id; // Cart ID
   final int quantity;
   final Product product;
 
@@ -11,18 +11,17 @@ class CartItem {
     required this.product,
   });
 
-  static CartItem fromJson(Map<String, Object?> json) {
+  static CartItem fromJson(Map<String, dynamic> json) {
     return CartItem(
-      id: json['id'] as int,
+      id: json['id']?.toString() ?? '',
       quantity: json['quantity'] as int,
-      product: Product(
-        id: json['productId'] as int,
-        name: json['name'] as String,
-        description: json['description'] as String? ?? '',
-        price: (json['price'] as num).toDouble(),
-        imageUrl: json['imageUrl'] as String,
-        category: json['category'] as String,
-      ),
+      product: Product.fromJson(json['product'] as Map<String, dynamic>),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'quantity': quantity,
+    'product': product.toJson(),
+  };
 }
