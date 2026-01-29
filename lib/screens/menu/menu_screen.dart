@@ -5,6 +5,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../cart/cart_screen.dart';
 import 'product_detail_screen.dart';
+import 'manage_product_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -15,17 +16,19 @@ class MenuScreen extends StatefulWidget {
 
 class _MenuScreenState extends State<MenuScreen> {
   String _selectedCategory = 'Semua';
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
   final List<String> _categories = [
     'Semua',
     'Makanan',
     'Minuman',
     'Snack',
-    'Dessert',
     'Kopi',
-    'Teh',
-    'Roti & Kue'
+    'Roti & Kue',
+    'Es',
+    'Teh'
   ];
-  final _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -34,76 +37,89 @@ class _MenuScreenState extends State<MenuScreen> {
         Provider.of<ProductProvider>(context, listen: false).fetchProducts());
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _filterProducts(String query) {
-    // Implement local filter if needed or rely on backend/provider
-    // For now, simpler to just redraw or filter list locally in build
-    setState(() {});
+    setState(() {
+      _searchQuery = query;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final productProvider = Provider.of<ProductProvider>(context);
+    final theme = Theme.of(context);
 
-    // Filter logic
-    final filteredProducts = productProvider.products.where((p) {
-      final matchesCategory = _selectedCategory == 'Semua' ||
-          (p.category == _selectedCategory) ||
-          (_selectedCategory == 'Minuman' &&
-              (p.category == 'Kopi' || p.category == 'Teh')) ||
-          (_selectedCategory == 'Dessert' && (p.category == 'Roti & Kue'));
+    // Filtering logic
+    final filteredProducts = productProvider.products.where((product) {
+      final matchesCategory =
+          _selectedCategory == 'Semua' || product.category == _selectedCategory;
       final matchesSearch =
-          p.name.toLowerCase().contains(_searchController.text.toLowerCase());
+          product.name.toLowerCase().contains(_searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     }).toList();
 
     return Scaffold(
       appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsets.all(8.0),
-          child: Icon(Icons.restaurant_menu),
-        ),
-        title: const Text('Menu Kedaiku'),
-        centerTitle: true,
+        title: const Text('Menu Kedaiku',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: 'Tambah Menu',
+            onPressed: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const ManageProductScreen(),
+              ));
+            },
+          ),
           Consumer<CartProvider>(
-            builder: (_, cart, ch) => Stack(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.shopping_cart_outlined),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const CartScreen()));
-                  },
-                ),
-                if (cart.itemCount > 0)
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: theme.primaryColor,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
-                      ),
-                      child: Text(
-                        '${cart.itemCount}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
+            builder: (_, cart, ch) => Padding(
+              padding: const EdgeInsets.only(right: 16, top: 8),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.shopping_cart),
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => const CartScreen()));
+                    },
+                  ),
+                  if (cart.itemCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          '${cart.itemCount}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                  )
-              ],
+                    )
+                ],
+              ),
             ),
-          ),
+          )
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
@@ -189,6 +205,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(12),
                             child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
@@ -240,39 +257,61 @@ class _MenuScreenState extends State<MenuScreen> {
                                     ],
                                   ),
                                 ),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: theme.primaryColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: IconButton(
-                                    icon: const Icon(Icons.add,
-                                        color: Colors.black),
-                                    onPressed: () {
-                                      // Quick add
-                                      final auth = Provider.of<AuthProvider>(
-                                          context,
-                                          listen: false);
-                                      if (auth.user?.id != null) {
-                                        Provider.of<CartProvider>(context,
-                                                listen: false)
-                                            .addToCart(
-                                                auth.user!.id!, product.id!);
-                                        ScaffoldMessenger.of(context)
-                                            .hideCurrentSnackBar();
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                              content: Text(
-                                                  'Ditambahkan ke keranjang'),
-                                              duration: Duration(seconds: 1)),
-                                        );
-                                      } else {
-                                        Navigator.of(context)
-                                            .pushNamed('/login');
-                                      }
-                                    },
-                                  ),
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.edit, color: Colors.blue),
+                                      onPressed: () {
+                                         Navigator.of(context).push(MaterialPageRoute(
+                                           builder: (_) => ManageProductScreen(product: product),
+                                         ));
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete, color: Colors.red),
+                                      onPressed: () {
+                                        showDialog(context: context, builder: (ctx) => AlertDialog(
+                                          title: const Text('Hapus Menu?'),
+                                          content: const Text('Anda yakin ingin menghapus menu ini?'),
+                                          actions: [
+                                            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Batal')),
+                                            TextButton(onPressed: () {
+                                              Navigator.of(ctx).pop();
+                                              Provider.of<ProductProvider>(context, listen: false).deleteProduct(product.id!);
+                                            }, child: const Text('Hapus', style: TextStyle(color: Colors.red))),
+                                          ],
+                                        ));
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.add_circle,
+                                          color: Colors.green),
+                                      onPressed: () {
+                                        final auth = Provider.of<AuthProvider>(
+                                            context,
+                                            listen: false);
+                                        if (auth.user?.id != null) {
+                                          Provider.of<CartProvider>(context,
+                                                  listen: false)
+                                              .addToCart(
+                                                  auth.user!.id!, product);
+                                          ScaffoldMessenger.of(context)
+                                              .hideCurrentSnackBar();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                                content: Text(
+                                                    'Ditambahkan ke keranjang'),
+                                                duration: Duration(seconds: 1)),
+                                          );
+                                        } else {
+                                          Navigator.of(context)
+                                              .pushNamed('/login');
+                                        }
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

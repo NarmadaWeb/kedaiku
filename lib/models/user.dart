@@ -1,5 +1,5 @@
 class User {
-  final int? id;
+  final String? id;
   final String name;
   final String email;
   final String password;
@@ -16,7 +16,7 @@ class User {
   });
 
   User copy({
-    int? id,
+    String? id,
     String? name,
     String? email,
     String? password,
@@ -32,8 +32,8 @@ class User {
         address: address ?? this.address,
       );
 
-  static User fromJson(Map<String, Object?> json) => User(
-        id: json['id'] as int?,
+  static User fromJson(Map<String, dynamic> json) => User(
+        id: json['id']?.toString(),
         name: json['name'] as String,
         email: json['email'] as String,
         password: json['password'] as String,
@@ -41,7 +41,7 @@ class User {
         address: json['address'] as String?,
       );
 
-  Map<String, Object?> toJson() => {
+  Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'email': email,

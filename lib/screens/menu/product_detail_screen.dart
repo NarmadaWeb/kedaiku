@@ -176,7 +176,7 @@ class ProductDetailScreen extends StatelessWidget {
                     final auth = Provider.of<AuthProvider>(context, listen: false);
                     if (auth.user?.id != null) {
                        Provider.of<CartProvider>(context, listen: false)
-                          .addToCart(auth.user!.id!, product.id!);
+                          .addToCart(auth.user!.id!, product);
                        Navigator.of(context).pop();
                        ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Ditambahkan ke keranjang')),

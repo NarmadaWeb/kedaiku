@@ -1,5 +1,5 @@
 class Product {
-  final int? id;
+  final String? id;
   final String name;
   final String description;
   final double price;
@@ -15,8 +15,8 @@ class Product {
     required this.category,
   });
 
-  static Product fromJson(Map<String, Object?> json) => Product(
-        id: json['id'] as int?,
+  static Product fromJson(Map<String, dynamic> json) => Product(
+        id: json['id']?.toString(),
         name: json['name'] as String,
         description: json['description'] as String,
         price: (json['price'] as num).toDouble(),
@@ -24,7 +24,7 @@ class Product {
         category: json['category'] as String,
       );
 
-  Map<String, Object?> toJson() => {
+  Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'description': description,
