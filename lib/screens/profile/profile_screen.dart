@@ -15,56 +15,41 @@ class ProfileScreen extends StatelessWidget {
         title: const Text('Akun Saya'),
         centerTitle: true,
       ),
-      body: user == null
-          ? Center(
-              child: ElevatedButton(
-                onPressed: () {
-                   Navigator.of(context).pushNamed('/login');
-                },
-                child: const Text('Masuk'),
-              ),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const SizedBox(height: 20),
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Theme.of(context).primaryColor.withOpacity(0.2),
-                    child: Text(
-                      user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                      style: TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    user.name,
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    user.email,
-                    style: TextStyle(color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 32),
-                  _buildProfileMenu(context, Icons.person_outline, 'Edit Profil', () {}),
-                  _buildProfileMenu(context, Icons.history, 'Riwayat Pesanan', () {}),
-                  _buildProfileMenu(context, Icons.location_on_outlined, 'Alamat Tersimpan', () {}),
-                  _buildProfileMenu(context, Icons.settings_outlined, 'Pengaturan', () {}),
-                  const SizedBox(height: 16),
-                  _buildProfileMenu(context, Icons.logout, 'Keluar', () async {
-                    await auth.logout();
-                    if (context.mounted) {
-                       Navigator.of(context).pushReplacementNamed('/login');
-                    }
-                  }, isDestructive: true),
-                ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            CircleAvatar(
+              radius: 50,
+              backgroundColor: Theme.of(context).primaryColor.withOpacity(0.2),
+              child: Text(
+                (user != null && user.name.isNotEmpty) ? user.name[0].toUpperCase() : '?',
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).primaryColor,
+                ),
               ),
             ),
+            const SizedBox(height: 16),
+            Text(
+              user?.name ?? 'Guest',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              user?.email ?? '',
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+            const SizedBox(height: 32),
+            _buildProfileMenu(context, Icons.person_outline, 'Edit Profil', () {}),
+            _buildProfileMenu(context, Icons.history, 'Riwayat Pesanan', () {}),
+            _buildProfileMenu(context, Icons.location_on_outlined, 'Alamat Tersimpan', () {}),
+            _buildProfileMenu(context, Icons.settings_outlined, 'Pengaturan', () {}),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
     );
   }
 

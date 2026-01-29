@@ -4,7 +4,15 @@ import '../services/local_storage_service.dart';
 import '../models/user.dart';
 
 class AuthProvider with ChangeNotifier {
-  User? _user;
+  static const String guestUserId = 'guest';
+
+  User? _user = User(
+      id: guestUserId,
+      name: 'Guest',
+      email: 'guest@kedaiku.com',
+      password: '',
+      phone: '-',
+      address: '-');
   bool _isLoading = false;
 
   User? get user => _user;
@@ -12,23 +20,17 @@ class AuthProvider with ChangeNotifier {
   bool get isLoggedIn => _user != null;
 
   Future<void> checkLoginStatus() async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = prefs.getString('userId');
-    
-    if (userId != null) {
-      final email = prefs.getString('email');
-      final name = prefs.getString('name');
-      if (email != null && name != null) {
-        _user = User(
-            id: userId,
-            name: name,
-            email: email,
-            password: '',
-            phone: prefs.getString('phone'),
-            address: prefs.getString('address'));
-        notifyListeners();
-      }
+    // Force guest user (ensure it's set)
+    if (_user == null) {
+      _user = User(
+          id: guestUserId,
+          name: 'Guest',
+          email: 'guest@kedaiku.com',
+          password: '',
+          phone: '-',
+          address: '-');
     }
+    notifyListeners();
   }
 
   Future<bool> login(String email, String password) async {
@@ -86,9 +88,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> logout() async {
-    _user = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    notifyListeners();
+    // Reset to guest instead of null
+    await checkLoginStatus();
   }
 }
