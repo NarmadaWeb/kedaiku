@@ -305,9 +305,6 @@ class _MenuScreenState extends State<MenuScreen> {
                                                     'Ditambahkan ke keranjang'),
                                                 duration: Duration(seconds: 1)),
                                           );
-                                        } else {
-                                          Navigator.of(context)
-                                              .pushNamed('/login');
                                         }
                                       },
                                     ),

@@ -5,8 +5,6 @@ import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/product_provider.dart';
 import 'screens/splash_screen.dart';
-import 'screens/auth/login_screen.dart';
-import 'screens/auth/register_screen.dart';
 import 'screens/main_screen.dart';
 
 void main() {
@@ -33,8 +31,6 @@ class MyApp extends StatelessWidget {
         themeMode: ThemeMode.system,
         home: const SplashScreen(),
         routes: {
-          '/login': (ctx) => const LoginScreen(),
-          '/register': (ctx) => const RegisterScreen(),
           '/main': (ctx) => const MainScreen(),
         },
       ),

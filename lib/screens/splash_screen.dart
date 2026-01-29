@@ -23,12 +23,7 @@ class _SplashScreenState extends State<SplashScreen> {
     
     if (!mounted) return;
     
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    if (auth.isLoggedIn) {
-      Navigator.of(context).pushReplacementNamed('/main');
-    } else {
-      Navigator.of(context).pushReplacementNamed('/login');
-    }
+    Navigator.of(context).pushReplacementNamed('/main');
   }
 
   @override
