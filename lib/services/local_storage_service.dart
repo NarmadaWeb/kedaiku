@@ -1,6 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 import '../models/cart_item.dart';
 import '../models/product.dart';
@@ -9,23 +8,13 @@ class LocalStorageService {
   static final LocalStorageService instance = LocalStorageService._init();
   LocalStorageService._init();
 
-  Future<String> _getFilePath(String filename) async {
-    final directory = await getApplicationDocumentsDirectory();
-    return '${directory.path}/$filename';
-  }
-
-  Future<File> _getFile(String filename) async {
-    final path = await _getFilePath(filename);
-    return File(path);
-  }
-
   // --- User Management ---
 
   Future<List<User>> _getUsers() async {
     try {
-      final file = await _getFile('users.json');
-      if (!await file.exists()) return [];
-      final content = await file.readAsString();
+      final prefs = await SharedPreferences.getInstance();
+      final content = prefs.getString('users_data');
+      if (content == null) return [];
       final List<dynamic> jsonList = jsonDecode(content);
       return jsonList.map((e) => User.fromJson(e)).toList();
     } catch (e) {
@@ -35,8 +24,8 @@ class LocalStorageService {
   }
 
   Future<void> _saveUsers(List<User> users) async {
-    final file = await _getFile('users.json');
-    await file.writeAsString(jsonEncode(users.map((e) => e.toJson()).toList()));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('users_data', jsonEncode(users.map((e) => e.toJson()).toList()));
   }
 
   Future<User?> login(String email, String password) async {
@@ -54,7 +43,7 @@ class LocalStorageService {
       throw Exception('Email already exists');
     }
 
-    // Generate ID (using timestamp + random suffix if needed, but timestamp is usually enough for local)
+    // Generate ID
     final newId = DateTime.now().millisecondsSinceEpoch.toString();
     final newUser = user.copy(id: newId);
 
@@ -67,9 +56,9 @@ class LocalStorageService {
 
   Future<List<CartItem>> getCart(String userId) async {
      try {
-      final file = await _getFile('cart_$userId.json');
-      if (!await file.exists()) return [];
-      final content = await file.readAsString();
+      final prefs = await SharedPreferences.getInstance();
+      final content = prefs.getString('cart_$userId');
+      if (content == null) return [];
       final List<dynamic> jsonList = jsonDecode(content);
       return jsonList.map((e) => CartItem.fromJson(e)).toList();
     } catch (e) {
@@ -79,9 +68,8 @@ class LocalStorageService {
   }
 
   Future<void> saveCart(String userId, List<CartItem> items) async {
-    final file = await _getFile('cart_$userId.json');
-    // We assume CartItem.toJson() handles the structure correctly
-    await file.writeAsString(jsonEncode(items.map((e) => e.toJson()).toList()));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('cart_$userId', jsonEncode(items.map((e) => e.toJson()).toList()));
   }
 
   Future<void> addToCart(String userId, Product product) async {
@@ -124,9 +112,7 @@ class LocalStorageService {
   }
 
   Future<void> clearCart(String userId) async {
-    final file = await _getFile('cart_$userId.json');
-    if (await file.exists()) {
-      await file.delete();
-    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('cart_$userId');
   }
 }
